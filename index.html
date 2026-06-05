@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gleam Play Diamond Ring | Mia Wild Redesign</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #171412;
+      --muted: #6e6860;
+      --soft: #f7f0ec;
+      --paper: #fffaf7;
+      --line: #e7ddd5;
+      --rose: #c9365a;
+      --rose-dark: #8f2644;
+      --mint: #dfeee8;
+      --green: #27745a;
+      --gold: #b68b32;
+      --blue: #dfeaf4;
+      --shadow: 0 24px 60px rgba(48, 35, 28, .14);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.5;
+      padding-bottom: 92px;
+    }
+    img, video { max-width: 100%; display: block; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(16px, 4vw, 52px);
+      background: rgba(255, 250, 247, .88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(231, 221, 213, .8);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand img { width: 74px; }
+    .back {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 50%;
+      font-size: 22px;
+      color: var(--ink);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .price-pill, .icon-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      color: var(--ink);
+    }
+    .price-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .price-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 5px rgba(39, 116, 90, .12);
+    }
+    .icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+    }
+    .badge {
+      position: absolute;
+      right: -2px;
+      top: -3px;
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--rose);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .deal-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .coupon {
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 999px;
+      padding: 3px 10px;
+      color: #ffd9df;
+    }
+
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px clamp(14px, 3vw, 40px) 54px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr);
+      gap: clamp(22px, 4vw, 54px);
+      align-items: start;
+    }
+    .gallery-shell {
+      position: sticky;
+      top: 92px;
+      min-width: 0;
+    }
+    .gallery {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      min-height: 420px;
+    }
+    .gallery-track {
+      display: flex;
+      transition: transform .45s ease;
+      height: 100%;
+    }
+    .slide {
+      min-width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #f4ede8;
+    }
+    .slide img, .slide video { width: 100%; height: 100%; object-fit: cover; }
+    .slide.try-card {
+      background:
+        radial-gradient(circle at 70% 18%, rgba(201,54,90,.2), transparent 30%),
+        linear-gradient(135deg, var(--blue), var(--soft));
+      padding: 36px;
+    }
+    .try-art {
+      width: min(330px, 78%);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px var(--line), 0 22px 45px rgba(80,56,48,.16);
+      display: grid;
+      place-items: center;
+    }
+    .try-art img { width: 56%; filter: drop-shadow(0 20px 16px rgba(0,0,0,.16)); }
+    .floating-tags {
+      position: absolute;
+      inset: 16px 16px auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .floating-tags span {
+      border-radius: 999px;
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(255,255,255,.7);
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--rose-dark);
+      box-shadow: 0 8px 20px rgba(0,0,0,.1);
+    }
+    .gallery-controls {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      gap: 8px;
+    }
+    .round {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      font-size: 22px;
+    }
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .thumb {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 1;
+      padding: 0;
+      opacity: .72;
+    }
+    .thumb.active { outline: 2px solid var(--rose); opacity: 1; }
+    .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
+
+    .summary {
+      min-width: 0;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.76);
+      border-radius: var(--radius);
+      padding: clamp(22px, 4vw, 36px);
+      box-shadow: 0 18px 46px rgba(48,35,28,.08);
+    }
+    .breadcrumb {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .badges span, .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(42px, 6vw, 76px);
+      line-height: .96;
+      letter-spacing: 0;
+      overflow-wrap: break-word;
+    }
+    .subcopy {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 56ch;
+    }
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 22px 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .stars { color: #ffb22e; letter-spacing: 2px; }
+    .price-row {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 0;
+      border-block: 1px solid var(--line);
+    }
+    .price {
+      font-size: clamp(34px, 4vw, 48px);
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+    .live { color: var(--green); font-size: 12px; font-weight: 800; }
+    .breakup {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #fff;
+    }
+    .breakup summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 800;
+      color: var(--rose-dark);
+      cursor: pointer;
+    }
+    .breakup summary::-webkit-details-marker { display: none; }
+    .breakup-grid { padding: 0 16px 14px; display: grid; gap: 8px; }
+    .breakup-grid div { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+    .breakup-grid b { color: var(--ink); }
+
+    .section {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+    h2, h3 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 34px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+    h3 { font-size: 20px; }
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--rose-dark);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .offer-grid, .value-grid, .express-grid, .detail-grid, .review-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .offer-card {
+      grid-column: span 2;
+      min-height: 128px;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--rose-dark), var(--rose));
+      color: #fff;
+    }
+    .offer-card strong { font-size: 34px; line-height: 1; }
+    .coupon-card {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border: 1px dashed var(--rose);
+      border-radius: var(--radius);
+      background: #fff7f8;
+      color: var(--rose-dark);
+      padding: 18px;
+    }
+    .coupon-card b { font-size: 22px; letter-spacing: .08em; }
+
+    .size-options { display: flex; flex-wrap: wrap; gap: 10px; }
+    .size-chip {
+      min-width: 98px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .size-chip.active { border-color: var(--rose); background: #fff0f3; color: var(--rose-dark); }
+    .size-chip.oos { opacity: .38; text-decoration: line-through; cursor: not-allowed; }
+
+    .sizer-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .measure-card {
+      background: var(--soft);
+      border-radius: var(--radius);
+      padding: 18px;
+      min-height: 210px;
+      display: grid;
+      align-content: center;
+      gap: 14px;
+    }
+    .measure-card img { width: 100%; max-height: 86px; object-fit: contain; }
+    .sizer-steps { display: grid; gap: 10px; }
+    .step {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .step span {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 900;
+    }
+    .calc {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      min-height: 46px;
+      padding: 10px 12px;
+      color: var(--ink);
+    }
+    textarea { resize: vertical; min-height: 88px; }
+    .primary, .secondary {
+      border: 0;
+      border-radius: var(--radius);
+      min-height: 48px;
+      padding: 0 18px;
+      font-weight: 900;
+    }
+    .primary { background: var(--ink); color: #fff; }
+    .secondary { background: var(--soft); color: var(--rose-dark); border: 1px solid var(--line); }
+
+    .tryon {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .tryon-stage {
+      position: relative;
+      min-height: 320px;
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(120deg, rgba(223,234,244,.9), rgba(247,240,236,.9)),
+        #f5eee9;
+      display: grid;
+      place-items: center;
+    }
+    .finger-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+    .finger-ring {
+      position: absolute;
+      width: 72px;
+      left: 51%;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(-9deg);
+      display: none;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,.2));
+      touch-action: none;
+    }
+    .placeholder { text-align: center; padding: 26px; max-width: 310px; }
+    .placeholder img { width: 112px; margin: 0 auto 12px; }
+    .tryon-panel { display: grid; gap: 12px; align-content: center; }
+    .upload { position: relative; overflow: hidden; }
+    .upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .range-row { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; font-weight: 800; }
+
+    .ugc-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .ugc {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    .ugc img { width: 100%; aspect-ratio: 1 / 1.05; object-fit: cover; }
+    .ugc p { margin: 0; padding: 12px; color: var(--muted); font-size: 13px; }
+
+    .express-btn, .prop, .detail-card, .review-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      padding: 16px;
+    }
+    .express-btn {
+      min-height: 68px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+    .express-btn img { max-width: 118px; max-height: 30px; }
+
+    .delivery-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+    .delivery-result {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--mint);
+      border-radius: var(--radius);
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .gift-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .gift-grid .full { grid-column: 1 / -1; }
+    .gift-options { display: none; margin-top: 16px; }
+    .gift-section.open .gift-options { display: block; }
+    .wraps { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .wrap-chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      padding: 9px 12px;
+      font-weight: 800;
+    }
+    .wrap-chip.active { border-color: var(--rose); color: var(--rose-dark); background: #fff0f3; }
+
+    .promise-grid, .value-grid { grid-template-columns: repeat(3, 1fr); }
+    .promise {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+    .promise-mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--mint);
+      color: var(--green);
+      font-weight: 900;
+    }
+    .prop b, .promise b, .detail-card b, .review-card b { display: block; margin-bottom: 4px; }
+    .prop span, .promise span, .detail-card span, .review-card span { color: var(--muted); font-size: 13px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      padding: 0 2px 12px;
+      font-weight: 900;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .tab.active { color: var(--rose-dark); box-shadow: inset 0 -3px var(--rose); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .detail-grid { grid-template-columns: repeat(4, 1fr); }
+    .breakup-chart {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .bar {
+      min-height: 170px;
+      display: flex;
+      align-items: end;
+      border-radius: var(--radius);
+      background: var(--soft);
+      overflow: hidden;
+    }
+    .bar span {
+      width: 100%;
+      display: grid;
+      place-items: end center;
+      padding-bottom: 12px;
+      color: #fff;
+      font-weight: 900;
+      background: linear-gradient(180deg, var(--rose), var(--rose-dark));
+    }
+
+    .review-score {
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .meter { display: grid; gap: 8px; }
+    .meter-row { display: grid; grid-template-columns: 16px 1fr 28px; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; }
+    .track { height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+    .fill { height: 100%; background: var(--rose); border-radius: inherit; }
+
+    .bottom-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      z-index: 30;
+      width: min(820px, calc(100% - 24px));
+      transform: translateX(-50%);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 150px 170px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid rgba(231,221,213,.95);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 52px rgba(25,20,17,.18);
+    }
+    .mini-product {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 10px;
+      align-items: center;
+      min-width: 0;
+    }
+    .mini-product img { width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius); }
+    .mini-product b, .mini-product span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-product span { color: var(--muted); font-size: 12px; font-weight: 800; }
+    .bottom-bar select { min-height: 48px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 112px;
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      z-index: 50;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 800;
+      transition: .25s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      place-items: center;
+      background: rgba(23,20,18,.46);
+      padding: 18px;
+    }
+    .modal.open { display: grid; }
+    .sheet {
+      width: min(720px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--paper);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+    }
+    .close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 24px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; background: #fff; }
+    th, td { padding: 11px; border: 1px solid var(--line); text-align: left; font-size: 13px; }
+    th { background: var(--soft); }
+
+    @media (max-width: 960px) {
+      .page { padding-top: 16px; }
+      .hero, .sizer-layout, .tryon { grid-template-columns: 1fr; }
+      .gallery-shell { position: static; }
+      h1 { font-size: 44px; }
+      .offer-grid, .value-grid, .express-grid, .detail-grid, .review-grid, .promise-grid, .breakup-chart, .ugc-row { grid-template-columns: 1fr 1fr; }
+      .offer-card { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 640px) {
+      body { padding-bottom: 150px; }
+      .topbar { min-height: 60px; padding: 10px 12px; }
+      .brand img { width: 60px; }
+      .brand { gap: 8px; }
+      .back, .icon-btn { width: 36px; height: 36px; }
+      .nav-actions { gap: 6px; flex-shrink: 0; }
+      .price-pill { display: none; }
+      .deal-strip { font-size: 10px; flex-wrap: wrap; }
+      .page { overflow: hidden; }
+      .summary, .section { padding: 16px; }
+      .gallery { min-height: auto; }
+      .gallery-shell, .gallery { width: 100%; }
+      .floating-tags { inset: 12px 12px auto; }
+      .floating-tags span { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .thumbs { grid-template-columns: repeat(6, 66px); overflow-x: auto; padding-bottom: 2px; }
+      h1 { font-size: 36px; line-height: 1; }
+      .subcopy { font-size: 15px; }
+      .price-row { align-items: start; flex-direction: column; gap: 6px; }
+      .offer-grid, .value-grid, .express-grid, .detail-grid, .review-grid, .promise-grid, .breakup-chart, .ugc-row, .gift-grid { grid-template-columns: 1fr; }
+      .delivery-box, .calc { grid-template-columns: 1fr; }
+      .bottom-bar {
+        width: calc(100% - 18px);
+        bottom: 8px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .mini-product { grid-column: 1 / -1; }
+      .bottom-bar .primary { grid-column: 2; }
+      .bottom-bar select { grid-column: 1; }
+    }
+
+    .motion-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 72px 72px,
+        linear-gradient(0deg, rgba(255,255,255,.028) 1px, transparent 1px) 0 0 / 72px 72px,
+        conic-gradient(from 145deg at 8% 18%, #171412, #2c171c, #19130f, #10392f, #171412);
+    }
+    .motion-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, transparent 0 24%, rgba(255,255,255,.09) 24.2% 24.7%, transparent 25% 48%, rgba(255,255,255,.06) 48.2% 48.6%, transparent 49%),
+        repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 1px, transparent 1px 18px);
+      mix-blend-mode: screen;
+      opacity: .78;
+    }
+    .motion-bg::after {
+      content: "";
+      position: absolute;
+      width: 34vmax;
+      height: 34vmax;
+      left: var(--mx, 62%);
+      top: var(--my, 18%);
+      transform: translate(-50%, -50%) rotate(22deg);
+      background:
+        linear-gradient(135deg, rgba(201,54,90,.2), transparent 62%),
+        linear-gradient(45deg, rgba(183,139,50,.16), transparent 54%);
+      clip-path: polygon(9% 0, 100% 20%, 82% 100%, 0 74%);
+      filter: blur(10px);
+      transition: left .35s ease, top .35s ease;
+    }
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .12;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.75'/%3E%3C/svg%3E");
+    }
+    body {
+      background: #171412;
+      color: #fffaf7;
+    }
+    .topbar {
+      background: rgba(23,20,18,.72);
+      border-bottom-color: rgba(255,250,247,.12);
+      color: #fff;
+    }
+    .brand img {
+      filter: brightness(0) invert(1) saturate(.25) contrast(1.3);
+    }
+    .back, .icon-btn, .price-pill {
+      background: rgba(255,250,247,.08);
+      border-color: rgba(255,250,247,.22);
+      color: #fffaf7;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .icon-btn:hover, .back:hover, .secondary:hover, .primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(0,0,0,.28);
+    }
+    .deal-strip {
+      position: relative;
+      overflow: hidden;
+      background: #fffaf7;
+      color: #171412;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .deal-strip::before {
+      content: "MIA500  MIA500  MIA500  MIA500";
+      position: absolute;
+      inset: auto 0 -10px;
+      color: rgba(201,54,90,.08);
+      font-size: 44px;
+      font-weight: 900;
+      white-space: nowrap;
+      transform: skewX(-14deg);
+    }
+    .coupon {
+      border-color: #171412;
+      color: var(--rose-dark);
+      background: #ffdbe2;
+    }
+    .page {
+      max-width: 1480px;
+      padding-top: 44px;
+    }
+    .hero {
+      grid-template-columns: minmax(0, 1.18fr) minmax(370px, .82fr);
+      gap: clamp(22px, 5vw, 82px);
+      perspective: 1600px;
+    }
+    .gallery-shell {
+      top: 96px;
+      transform: rotate(-1.1deg);
+    }
+    .gallery {
+      border-color: rgba(255,250,247,.18);
+      background: rgba(255,250,247,.08);
+      box-shadow: 0 44px 90px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.05) inset;
+      min-height: 560px;
+      isolation: isolate;
+    }
+    .gallery::after {
+      content: "GLEAM";
+      position: absolute;
+      left: -4%;
+      bottom: -7%;
+      z-index: 2;
+      color: rgba(255,250,247,.16);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(76px, 13vw, 190px);
+      line-height: .8;
+      pointer-events: none;
+    }
+    .slide {
+      background: #201816;
+    }
+    .slide img, .slide video {
+      transform: scale(1.04);
+      transition: transform 1.2s cubic-bezier(.16, 1, .3, 1), filter .6s ease;
+      filter: saturate(1.08) contrast(1.04);
+    }
+    .gallery:hover .slide img, .gallery:hover .slide video {
+      transform: scale(1.1);
+    }
+    .floating-tags {
+      inset: 18px 18px auto;
+    }
+    .floating-tags span {
+      background: rgba(23,20,18,.74);
+      color: #fffaf7;
+      border-color: rgba(255,250,247,.24);
+      backdrop-filter: blur(12px);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .gallery-controls {
+      right: 18px;
+      bottom: 18px;
+    }
+    .round {
+      background: #fffaf7;
+      color: #171412;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .round:hover { transform: translateY(-3px) rotate(6deg); }
+    .thumb {
+      background: rgba(255,250,247,.09);
+      border-color: rgba(255,250,247,.18);
+      transform: skewX(-5deg);
+      transition: transform .2s ease, opacity .2s ease, outline-color .2s ease;
+    }
+    .thumb > * { transform: skewX(5deg) scale(1.08); }
+    .thumb:hover, .thumb.active {
+      transform: translateY(-4px) skewX(-5deg);
+      outline-color: #ffdbe2;
+    }
+    .summary {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(255,250,247,.92), rgba(255,250,247,.73));
+      border-color: rgba(255,255,255,.48);
+      box-shadow: 0 44px 90px rgba(0,0,0,.34);
+      color: #171412;
+      transform: rotate(.8deg);
+    }
+    .summary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(120deg, transparent 0 34%, rgba(201,54,90,.12) 34.2% 34.8%, transparent 35%),
+        linear-gradient(300deg, transparent 0 70%, rgba(39,116,90,.12) 70.2% 70.8%, transparent 71%);
+      pointer-events: none;
+    }
+    .breadcrumb {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .badges span, .mini-badge {
+      border-color: rgba(23,20,18,.14);
+      background: rgba(255,255,255,.66);
+      color: #51483f;
+    }
+    h1 {
+      max-width: 9ch;
+      font-size: clamp(54px, 7.8vw, 112px);
+      text-wrap: balance;
+      background: linear-gradient(92deg, #171412, #8f2644 46%, #171412 76%);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .subcopy {
+      font-size: 17px;
+      color: #51483f;
+    }
+    .price-row {
+      border-color: rgba(23,20,18,.14);
+    }
+    .price {
+      font-size: clamp(48px, 6vw, 78px);
+      line-height: .9;
+      font-variant-numeric: tabular-nums;
+    }
+    .primary {
+      background: #171412;
+      color: #fffaf7;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .secondary {
+      background: #ffdbe2;
+      color: #76203a;
+      border-color: rgba(118,32,58,.18);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .section {
+      position: relative;
+      overflow: hidden;
+      margin-top: 28px;
+      color: #fffaf7;
+      border-color: rgba(255,250,247,.14);
+      background:
+        linear-gradient(135deg, rgba(255,250,247,.08), rgba(255,250,247,.035)),
+        rgba(23,20,18,.64);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.24);
+    }
+    .section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(255,255,255,.08);
+      pointer-events: none;
+    }
+    .summary .section {
+      color: #171412;
+      background: rgba(255,255,255,.58);
+      border-color: rgba(23,20,18,.12);
+      box-shadow: none;
+    }
+    .section:nth-of-type(odd) {
+      transform: translateX(-8px);
+    }
+    .section:nth-of-type(even) {
+      transform: translateX(8px);
+    }
+    .eyebrow {
+      color: #ff8aa1;
+    }
+    .summary .eyebrow { color: var(--rose); }
+    h2, h3 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(28px, 4vw, 58px);
+      color: inherit;
+      text-wrap: balance;
+    }
+    .summary h3 { font-size: 24px; }
+    .link-btn {
+      color: #ffdbe2;
+    }
+    .summary .link-btn { color: #8f2644; }
+    .offer-card {
+      background:
+        linear-gradient(120deg, rgba(255,255,255,.18), transparent 30%),
+        linear-gradient(135deg, #8f2644, #c9365a 54%, #b68b32);
+      box-shadow: 0 18px 40px rgba(143,38,68,.28);
+      transform: skewX(-3deg);
+    }
+    .offer-card > * { transform: skewX(3deg); }
+    .coupon-card, .breakup, input, select, textarea, .express-btn, .prop, .detail-card, .review-card, .promise, .measure-card, .ugc {
+      background: rgba(255,250,247,.1);
+      border-color: rgba(255,250,247,.18);
+      color: #fffaf7;
+    }
+    .summary .coupon-card, .summary .breakup {
+      background: rgba(255,255,255,.7);
+      color: #171412;
+      border-color: rgba(23,20,18,.12);
+    }
+    input, select, textarea {
+      background: rgba(255,250,247,.92);
+      color: #171412;
+      border-color: rgba(255,250,247,.26);
+    }
+    .size-chip {
+      background: rgba(255,255,255,.72);
+      border-color: rgba(23,20,18,.12);
+      transition: transform .18s ease, background .18s ease;
+    }
+    .size-chip:hover { transform: translateY(-3px); }
+    .size-chip.active {
+      background: #171412;
+      color: #fffaf7;
+      border-color: #171412;
+    }
+    .tryon-stage {
+      background:
+        linear-gradient(135deg, rgba(255,219,226,.22), transparent 42%),
+        linear-gradient(315deg, rgba(223,238,232,.22), transparent 52%),
+        #211816;
+      border-color: rgba(255,250,247,.18);
+    }
+    .placeholder p, .ugc p, .prop span, .promise span, .detail-card span, .review-card span, .breakup-grid div, .range-row {
+      color: rgba(255,250,247,.72);
+    }
+    .summary .breakup-grid div { color: #6e6860; }
+    .promise-mark, .step span {
+      background: #ffdbe2;
+      color: #76203a;
+    }
+    .bar {
+      background: rgba(255,250,247,.1);
+    }
+    .bar span {
+      background: linear-gradient(180deg, #ffdbe2, #c9365a 64%, #8f2644);
+      color: #171412;
+    }
+    .tab {
+      color: rgba(255,250,247,.56);
+    }
+    .tab.active {
+      color: #ffdbe2;
+      box-shadow: inset 0 -3px #ffdbe2;
+    }
+    .bottom-bar {
+      color: #171412;
+      background: rgba(255,250,247,.88);
+      border-color: rgba(255,250,247,.38);
+      box-shadow: 0 24px 80px rgba(0,0,0,.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 24px);
+      transition: opacity .28s ease, transform .28s ease;
+    }
+    .bottom-bar.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    .toast {
+      background: #ffdbe2;
+      color: #171412;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(.985);
+      transition: opacity .7s ease, transform .7s cubic-bezier(.16, 1, .3, 1);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .gallery {
+        animation: stageFloat 8s ease-in-out infinite;
+      }
+      .deal-strip {
+        animation: stripPulse 5s ease-in-out infinite;
+      }
+      @keyframes stageFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }
+      @keyframes stripPulse {
+        0%, 100% { letter-spacing: .06em; }
+        50% { letter-spacing: .12em; }
+      }
+    }
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .gallery-shell, .summary, .section:nth-of-type(odd), .section:nth-of-type(even) {
+        transform: none;
+      }
+      .gallery {
+        min-height: 0;
+      }
+      h1 {
+        max-width: 11ch;
+        font-size: clamp(44px, 13vw, 78px);
+      }
+    }
+    @media (max-width: 640px) {
+      .page {
+        padding-top: 22px;
+      }
+      .topbar {
+        background: rgba(23,20,18,.86);
+      }
+      .deal-strip {
+        justify-content: flex-start;
+        overflow-x: hidden;
+      }
+      .floating-tags span {
+        max-width: 132px;
+      }
+      h1 {
+        font-size: 43px;
+        max-width: 10ch;
+      }
+      .summary {
+        background: rgba(255,250,247,.9);
+      }
+      .section {
+        margin-top: 18px;
+      }
+      h2 {
+        font-size: 32px;
+      }
+      .bottom-bar {
+        background: rgba(255,250,247,.94);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="motion-bg" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">
+      <button class="back" aria-label="Go back">‹</button>
+      <img src="assets/mia-gleam-play/mia-logo.svg" alt="Mia by Tanishq" />
+    </div>
+    <div class="nav-actions">
+      <div class="price-pill">Gold ₹9,875/g live</div>
+      <button class="icon-btn" aria-label="Search">⌕</button>
+      <button class="icon-btn" aria-label="Wishlist" onclick="toast('Added to wishlist')">♡</button>
+      <button class="icon-btn" aria-label="Cart">⌑ <span class="badge" id="cartBadge">1</span></button>
+    </div>
+  </header>
+
+  <div class="deal-strip">Flat ₹500 off on diamond jewellery <span class="coupon">Use MIA500</span></div>
+
+  <main class="page">
+    <section class="hero">
+      <div class="gallery-shell">
+        <div class="gallery" aria-label="Product gallery">
+          <div class="gallery-track" id="galleryTrack">
+            <div class="slide"><video src="assets/mia-gleam-play/hero-parallax-video.mp4" muted loop playsinline autoplay poster="assets/mia-gleam-play/2812FPL_1.jpg"></video></div>
+            <div class="slide"><img src="assets/mia-gleam-play/2812FPL_1.jpg" alt="Gleam Play Diamond Ring front view" /></div>
+            <div class="slide"><img src="assets/mia-gleam-play/2812FPL_2.jpg" alt="Gleam Play Diamond Ring side view" /></div>
+            <div class="slide"><img src="assets/mia-gleam-play/2812FPL_3.jpg" alt="Gleam Play Diamond Ring angled view" /></div>
+            <div class="slide"><img src="assets/mia-gleam-play/2812FPL_4.jpg" alt="Gleam Play Diamond Ring detail view" /></div>
+            <div class="slide try-card"><div class="try-art"><img src="assets/mia-gleam-play/gleam-ring-cutout.png" alt="Ring cutout" /></div></div>
+          </div>
+          <div class="floating-tags"><span>On offer</span><span>AR try-on ready</span></div>
+          <div class="gallery-controls">
+            <button class="round" onclick="moveSlide(-1)" aria-label="Previous image">‹</button>
+            <button class="round" onclick="moveSlide(1)" aria-label="Next image">›</button>
+          </div>
+        </div>
+        <div class="thumbs" id="thumbs">
+          <button class="thumb active" onclick="goSlide(0)"><video src="assets/mia-gleam-play/hero-parallax-video.mp4" muted playsinline></video></button>
+          <button class="thumb" onclick="goSlide(1)"><img src="assets/mia-gleam-play/2812FPL_1.jpg" alt="" /></button>
+          <button class="thumb" onclick="goSlide(2)"><img src="assets/mia-gleam-play/2812FPL_2.jpg" alt="" /></button>
+          <button class="thumb" onclick="goSlide(3)"><img src="assets/mia-gleam-play/2812FPL_3.jpg" alt="" /></button>
+          <button class="thumb" onclick="goSlide(4)"><img src="assets/mia-gleam-play/2812FPL_4.jpg" alt="" /></button>
+          <button class="thumb" onclick="goSlide(5)"><img src="assets/mia-gleam-play/gleam-ring-cutout.png" alt="" /></button>
+        </div>
+      </div>
+
+      <article class="summary">
+        <div class="breadcrumb">Home / Rings / Diamond Rings</div>
+        <div class="badges"><span>Natural diamond</span><span>14KT rose gold</span><span>SKU 2812FPL</span></div>
+        <h1>Gleam Play Diamond Ring</h1>
+        <p class="subcopy">A light-catching everyday ring with a playful diamond setting, made for stacking, gifting, and quick moments that still feel special.</p>
+        <div class="rating"><span class="stars">★★★★★</span><b>4.8</b><span>121 reviews</span><button class="link-btn" onclick="jump('reviews')">Read stories</button></div>
+
+        <div class="price-row">
+          <div>
+            <div class="price">₹43,293</div>
+            <div class="live">Live gold rate included in price</div>
+          </div>
+          <button class="secondary" onclick="shareProduct()">Share</button>
+        </div>
+        <details class="breakup">
+          <summary>View price breakup</summary>
+          <div class="breakup-grid">
+            <div><span>Gold value</span><b>₹24,875</b></div>
+            <div><span>Diamond value</span><b>₹10,820</b></div>
+            <div><span>Making charges</span><b>₹6,400</b></div>
+            <div><span>GST</span><b>₹1,198</b></div>
+          </div>
+        </details>
+
+        <section class="section" id="offers">
+          <div class="section-head"><div><p class="eyebrow">Offer</p><h3>Diamond joy, unlocked</h3></div></div>
+          <div class="offer-grid">
+            <div class="offer-card"><div><strong>₹500 off</strong><p>Instant saving on this ring today.</p></div><button class="secondary" onclick="copyCoupon()">Copy code</button></div>
+            <div class="coupon-card"><span>Coupon</span><b>MIA500</b></div>
+          </div>
+        </section>
+
+        <section class="section" id="choose-size">
+          <div class="section-head"><div><p class="eyebrow">Choose size</p><h3>Pick your fit</h3></div><button class="link-btn" onclick="openSizeModal()">Size guide</button></div>
+          <div class="size-options">
+            <button class="size-chip oos">16.40 MM</button>
+            <button class="size-chip" onclick="selectSize(this)">17.00 MM</button>
+            <button class="size-chip active" onclick="selectSize(this)">17.30 MM</button>
+            <button class="size-chip" onclick="selectSize(this)">18.10 MM</button>
+            <button class="size-chip" onclick="selectSize(this)">18.90 MM</button>
+          </div>
+        </section>
+      </article>
+    </section>
+
+    <section class="section" id="tryon">
+      <div class="section-head"><div><p class="eyebrow">Virtual try-on</p><h2>Place the ring on your hand</h2></div></div>
+      <div class="tryon">
+        <div class="tryon-stage" id="tryStage">
+          <div class="placeholder" id="tryPlaceholder"><img src="assets/mia-gleam-play/gleam-ring-top-cutout.png" alt="" /><b>Upload a finger photo</b><p>The top-view ring cutout starts on the ring finger. Drag it and resize until it feels right.</p></div>
+          <img class="finger-photo" id="fingerPhoto" alt="Uploaded finger preview" />
+          <img class="finger-ring" id="fingerRing" src="assets/mia-gleam-play/gleam-ring-top-cutout.png" alt="Ring overlay" />
+        </div>
+        <div class="tryon-panel">
+          <button class="primary upload">Upload finger photo<input id="fingerInput" type="file" accept="image/*" /></button>
+          <button class="secondary" onclick="resetTryon()">Reset try-on</button>
+          <label class="range-row"><span>Ring size</span><input id="ringScale" type="range" min="44" max="128" value="72" /></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><p class="eyebrow">Seen on you</p><h2>Customer-style moments</h2></div><button class="link-btn" onclick="jump('reviews')">View reviews</button></div>
+      <div class="ugc-row">
+        <div class="ugc"><img src="assets/mia-gleam-play/2812FPL_2.jpg" alt="" /><p><b>Workday stack</b><br />Subtle sparkle with rose-gold bracelets.</p></div>
+        <div class="ugc"><img src="assets/mia-gleam-play/2812FPL_3.jpg" alt="" /><p><b>Gift-ready glow</b><br />A compact ring with a little celebration built in.</p></div>
+        <div class="ugc"><img src="assets/mia-gleam-play/2812FPL_4.jpg" alt="" /><p><b>Everyday polish</b><br />Lightweight enough for daily wear.</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><p class="eyebrow">Ring sizer</p><h2>Measure before you buy</h2></div></div>
+      <div class="sizer-layout">
+        <div class="measure-card">
+          <img src="assets/mia-gleam-play/ring-sizer-scale.svg" alt="Ring sizer scale" />
+          <div class="calc"><input id="circumference" inputmode="decimal" placeholder="Thread length in mm" /><button class="primary" onclick="calcRingSize()">Find size</button></div>
+          <b id="sizeAnswer">Recommended size will appear here</b>
+        </div>
+        <div class="sizer-steps">
+          <div class="step"><span>1</span><div><b>Wrap thread around your finger</b><p>Keep it snug, not tight, on the finger you will wear the ring on.</p></div></div>
+          <div class="step"><span>2</span><div><b>Mark and measure</b><p>Straighten the thread and measure the marked length in millimetres.</p></div></div>
+          <div class="step"><span>3</span><div><b>Match to Mia size</b><p>Use the closest size, or open the full guide for the conversion table.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><p class="eyebrow">Express checkout</p><h2>Pay your way</h2></div></div>
+      <div class="express-grid">
+        <button class="express-btn" onclick="startCheckout('Google Pay')"><img src="assets/mia-gleam-play/google-pay-logo.svg" alt="Google Pay" /></button>
+        <button class="express-btn" onclick="startCheckout('PhonePe')"><img src="assets/mia-gleam-play/phonepe-logo.svg" alt="PhonePe" /></button>
+        <button class="express-btn" onclick="toast('Nearest Mia store finder opened')">Try at store</button>
+      </div>
+    </section>
+
+    <section class="section" id="delivery">
+      <div class="section-head"><div><p class="eyebrow">Delivery</p><h2>Check availability</h2></div><span class="mini-badge">Free insured shipping</span></div>
+      <div class="delivery-box"><input id="pincode" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit pincode" /><button class="primary" onclick="checkDelivery()">Check</button></div>
+      <div class="delivery-result" id="deliveryResult">Delivery available in 3-5 days. Store pickup options nearby.</div>
+    </section>
+
+    <section class="section gift-section" id="giftSection">
+      <div class="section-head"><div><p class="eyebrow">Gifting</p><h2 id="giftSummary">Add gift wrap, message and more</h2></div><button class="secondary" onclick="toggleGift()">Customize gift</button></div>
+      <div class="gift-options">
+        <div class="gift-grid">
+          <input id="giftTo" placeholder="Recipient name" oninput="updateGiftSummary()" />
+          <select id="giftOccasion" onchange="updateGiftSummary()"><option>Just because</option><option>Birthday</option><option>Anniversary</option><option>Self-love</option></select>
+          <textarea class="full" id="giftMessage" placeholder="Gift message" oninput="updateGiftSummary()"></textarea>
+        </div>
+        <div class="wraps">
+          <button class="wrap-chip active" onclick="chooseWrap(this, 'Mia blush wrap')">Mia blush wrap</button>
+          <button class="wrap-chip" onclick="chooseWrap(this, 'Ivory keepsake box')">Ivory keepsake box</button>
+          <button class="wrap-chip" onclick="chooseWrap(this, 'Minimal sleeve')">Minimal sleeve</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><p class="eyebrow">Promises</p><h2>Mia care travels with it</h2></div></div>
+      <div class="promise-grid">
+        <div class="promise"><div class="promise-mark">✓</div><div><b>Certified diamonds</b><span>Quality checked and responsibly sourced.</span></div></div>
+        <div class="promise"><div class="promise-mark">↺</div><div><b>Lifetime exchange</b><span>Exchange support at 200+ Mia stores.</span></div></div>
+        <div class="promise"><div class="promise-mark">↩</div><div><b>30 days return</b><span>Hassle-free return policy.</span></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><p class="eyebrow">Price breakup</p><h2>Transparent value</h2></div></div>
+      <div class="breakup-chart">
+        <div><div class="bar"><span style="height:88%">Gold</span></div><b>₹24,875</b></div>
+        <div><div class="bar"><span style="height:62%">Diamond</span></div><b>₹10,820</b></div>
+        <div><div class="bar"><span style="height:42%">Making</span></div><b>₹6,400</b></div>
+        <div><div class="bar"><span style="height:24%">GST</span></div><b>₹1,198</b></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this, 'details')">Product details</button>
+        <button class="tab" onclick="switchTab(this, 'diamond')">Diamond</button>
+        <button class="tab" onclick="switchTab(this, 'care')">Care</button>
+      </div>
+      <div class="tab-panel active" id="details">
+        <div class="detail-grid">
+          <div class="detail-card"><b>Metal</b><span>14KT rose gold</span></div>
+          <div class="detail-card"><b>Collection</b><span>Gleam Play</span></div>
+          <div class="detail-card"><b>Product</b><span>Diamond ring</span></div>
+          <div class="detail-card"><b>Style</b><span>Daily wear</span></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="diamond">
+        <div class="detail-grid">
+          <div class="detail-card"><b>Diamond type</b><span>Natural</span></div>
+          <div class="detail-card"><b>Setting</b><span>Prong inspired</span></div>
+          <div class="detail-card"><b>Finish</b><span>Polished</span></div>
+          <div class="detail-card"><b>Certificate</b><span>Included</span></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="care">
+        <div class="detail-grid">
+          <div class="detail-card"><b>Cleaning</b><span>Use soft cloth</span></div>
+          <div class="detail-card"><b>Storage</b><span>Keep in box</span></div>
+          <div class="detail-card"><b>Service</b><span>Store support</span></div>
+          <div class="detail-card"><b>Wear</b><span>Avoid chemicals</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reviews">
+      <div class="section-head"><div><p class="eyebrow">Reviews</p><h2>Loved by everyday ring people</h2></div><button class="secondary" onclick="toast('Review form opened')">Write a review</button></div>
+      <div class="review-grid">
+        <div class="review-card"><div class="review-score">4.8</div><span>Average rating from 121 reviews</span></div>
+        <div class="review-card meter">
+          <div class="meter-row"><span>5</span><div class="track"><div class="fill" style="width:84%"></div></div><span>101</span></div>
+          <div class="meter-row"><span>4</span><div class="track"><div class="fill" style="width:11%"></div></div><span>13</span></div>
+          <div class="meter-row"><span>3</span><div class="track"><div class="fill" style="width:2%"></div></div><span>3</span></div>
+          <div class="meter-row"><span>2</span><div class="track"><div class="fill" style="width:1%"></div></div><span>3</span></div>
+          <div class="meter-row"><span>1</span><div class="track"><div class="fill" style="width:1%"></div></div><span>1</span></div>
+        </div>
+        <div class="review-card"><b>“Minimal and bright.”</b><span>The ring feels light, stacks well, and still catches attention.</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="value-grid">
+        <div class="prop"><b>Lifetime exchange</b><span>At 200+ Mia stores</span></div>
+        <div class="prop"><b>30 days return</b><span>Hassle-free policy</span></div>
+        <div class="prop"><b>Free shipping</b><span>All orders, always</span></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="mini-product"><img src="assets/mia-gleam-play/2812FPL_1.jpg" alt="" /><div><b>Gleam Play Diamond Ring</b><span>₹43,293 · <span id="stickySizeLabel">17.30 MM</span></span></div></div>
+    <select id="stickySize" onchange="setSizeFromSticky()">
+      <option>17.00 MM</option>
+      <option selected>17.30 MM</option>
+      <option>18.10 MM</option>
+      <option>18.90 MM</option>
+    </select>
+    <button class="primary" onclick="addToBag()">Add to Bag</button>
+  </div>
+
+  <div class="modal" id="sizeModal">
+    <div class="sheet">
+      <button class="close" onclick="closeSizeModal()" aria-label="Close">×</button>
+      <p class="eyebrow">Size guide</p>
+      <h2>Find Your Ring Size</h2>
+      <div class="sizer-layout" style="margin-top:18px">
+        <div class="measure-card"><img src="assets/mia-gleam-play/ring-sizer-scale.svg" alt="" /><p>Wrap thread around your finger, mark it, straighten it, then compare the measured length with this chart.</p></div>
+        <table>
+          <thead><tr><th>Thread length</th><th>Diameter</th><th>Mia size</th></tr></thead>
+          <tbody>
+            <tr><td>51.5 mm</td><td>16.40 mm</td><td>16.40 MM</td></tr>
+            <tr><td>53.4 mm</td><td>17.00 mm</td><td>17.00 MM</td></tr>
+            <tr><td>54.3 mm</td><td>17.30 mm</td><td>17.30 MM</td></tr>
+            <tr><td>56.9 mm</td><td>18.10 mm</td><td>18.10 MM</td></tr>
+            <tr><td>59.4 mm</td><td>18.90 mm</td><td>18.90 MM</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Added to bag</div>
+
+  <script>
+    let currentSlide = 0;
+    let selectedSize = "17.30 MM";
+    let wrapName = "Mia blush wrap";
+    const track = document.getElementById("galleryTrack");
+    const thumbs = [...document.querySelectorAll(".thumb")];
+
+    function goSlide(index) {
+      currentSlide = (index + thumbs.length) % thumbs.length;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      thumbs.forEach((thumb, i) => thumb.classList.toggle("active", i === currentSlide));
+    }
+    function moveSlide(step) { goSlide(currentSlide + step); }
+    function jump(id) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+    function toast(message) {
+      const node = document.getElementById("toast");
+      node.textContent = message;
+      node.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => node.classList.remove("show"), 2200);
+    }
+    function copyCoupon() {
+      navigator.clipboard?.writeText("MIA500");
+      toast("Coupon MIA500 copied");
+    }
+    function shareProduct() {
+      navigator.clipboard?.writeText(location.href);
+      toast("Product link copied");
+    }
+    function selectSize(button) {
+      if (button.classList.contains("oos")) return;
+      document.querySelectorAll(".size-chip").forEach(chip => chip.classList.remove("active"));
+      button.classList.add("active");
+      selectedSize = button.textContent.trim();
+      document.getElementById("stickySize").value = selectedSize;
+      document.getElementById("stickySizeLabel").textContent = selectedSize;
+      toast(`Selected ${selectedSize}`);
+    }
+    function setSizeFromSticky() {
+      selectedSize = document.getElementById("stickySize").value;
+      document.getElementById("stickySizeLabel").textContent = selectedSize;
+      document.querySelectorAll(".size-chip").forEach(chip => chip.classList.toggle("active", chip.textContent.trim() === selectedSize));
+    }
+    function addToBag() {
+      document.getElementById("cartBadge").textContent = "2";
+      toast(`Added to bag in ${selectedSize}`);
+    }
+    function calcRingSize() {
+      const value = parseFloat(document.getElementById("circumference").value);
+      const answer = document.getElementById("sizeAnswer");
+      if (!value) { answer.textContent = "Enter a thread length first"; return; }
+      const sizes = [["16.40 MM",51.5],["17.00 MM",53.4],["17.30 MM",54.3],["18.10 MM",56.9],["18.90 MM",59.4]];
+      const best = sizes.reduce((a, b) => Math.abs(b[1] - value) < Math.abs(a[1] - value) ? b : a);
+      answer.textContent = `Recommended: ${best[0]}`;
+      selectedSize = best[0];
+      document.getElementById("stickySize").value = best[0];
+      document.getElementById("stickySizeLabel").textContent = best[0];
+    }
+    function checkDelivery() {
+      const pin = document.getElementById("pincode").value.trim();
+      if (!/^[1-9][0-9]{5}$/.test(pin)) { toast("Enter a valid 6-digit pincode"); return; }
+      document.getElementById("deliveryResult").style.display = "block";
+      toast(`Delivery available for ${pin}`);
+    }
+    function startCheckout(name) { toast(`${name} ready for ${selectedSize}`); }
+    function toggleGift() {
+      document.getElementById("giftSection").classList.toggle("open");
+      updateGiftSummary();
+    }
+    function chooseWrap(button, name) {
+      wrapName = name;
+      document.querySelectorAll(".wrap-chip").forEach(chip => chip.classList.remove("active"));
+      button.classList.add("active");
+      updateGiftSummary();
+    }
+    function updateGiftSummary() {
+      const to = document.getElementById("giftTo")?.value.trim();
+      const occasion = document.getElementById("giftOccasion")?.value || "Just because";
+      document.getElementById("giftSummary").textContent = to ? `Gift for ${to} · ${occasion}` : `${wrapName} · ${occasion}`;
+    }
+    function openSizeModal() { document.getElementById("sizeModal").classList.add("open"); }
+    function closeSizeModal() { document.getElementById("sizeModal").classList.remove("open"); }
+    function switchTab(button, id) {
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+      button.classList.add("active");
+      document.getElementById(id).classList.add("active");
+    }
+
+    const input = document.getElementById("fingerInput");
+    const photo = document.getElementById("fingerPhoto");
+    const ring = document.getElementById("fingerRing");
+    const placeholder = document.getElementById("tryPlaceholder");
+    const scale = document.getElementById("ringScale");
+    input.addEventListener("change", event => {
+      const file = event.target.files?.[0];
+      if (!file || !file.type.startsWith("image/")) { toast("Please upload an image file"); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        photo.src = reader.result;
+        photo.style.display = "block";
+        ring.style.display = "block";
+        placeholder.style.display = "none";
+        toast("Ring placed. Drag to adjust.");
+      };
+      reader.readAsDataURL(file);
+    });
+    scale.addEventListener("input", () => ring.style.width = `${scale.value}px`);
+    function resetTryon() {
+      input.value = "";
+      photo.removeAttribute("src");
+      photo.style.display = "none";
+      ring.style.cssText = "";
+      placeholder.style.display = "block";
+      scale.value = 72;
+    }
+    let dragging = false, dx = 0, dy = 0;
+    ring.addEventListener("pointerdown", event => {
+      dragging = true;
+      ring.setPointerCapture(event.pointerId);
+      const rect = ring.getBoundingClientRect();
+      dx = event.clientX - rect.left;
+      dy = event.clientY - rect.top;
+    });
+    ring.addEventListener("pointermove", event => {
+      if (!dragging) return;
+      const stage = document.getElementById("tryStage").getBoundingClientRect();
+      ring.style.left = `${event.clientX - stage.left - dx + ring.offsetWidth / 2}px`;
+      ring.style.top = `${event.clientY - stage.top - dy + ring.offsetHeight / 2}px`;
+      ring.style.transform = "translate(-50%, -50%) rotate(-9deg)";
+    });
+    ring.addEventListener("pointerup", () => dragging = false);
+    const motionBg = document.querySelector(".motion-bg");
+    window.addEventListener("pointermove", event => {
+      if (!motionBg) return;
+      motionBg.style.setProperty("--mx", `${event.clientX}px`);
+      motionBg.style.setProperty("--my", `${event.clientY}px`);
+    }, { passive: true });
+
+    const revealTargets = document.querySelectorAll(".section, .summary, .gallery-shell");
+    revealTargets.forEach(target => target.classList.add("reveal"));
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12, rootMargin: "0px 0px -8% 0px" });
+      revealTargets.forEach(target => observer.observe(target));
+    } else {
+      revealTargets.forEach(target => target.classList.add("in-view"));
+    }
+
+    const bottomBar = document.querySelector(".bottom-bar");
+    function updateBottomBar() {
+      if (!bottomBar) return;
+      const y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      bottomBar.classList.toggle("is-visible", y > Math.min(520, window.innerHeight * .58));
+    }
+    updateBottomBar();
+    window.addEventListener("scroll", updateBottomBar, { passive: true });
+  </script>
+</body>
+</html>

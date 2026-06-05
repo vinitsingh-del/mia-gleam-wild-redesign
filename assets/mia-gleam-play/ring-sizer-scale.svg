@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 104" role="img" aria-label="Millimetre ruler">
+  <defs>
+    <linearGradient id="paper" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#f7f1e6"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" x2="1">
+      <stop offset="0" stop-color="#bd9140"/>
+      <stop offset=".5" stop-color="#d6b96a"/>
+      <stop offset="1" stop-color="#a9792e"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="16" width="504" height="70" rx="8" fill="url(#paper)" stroke="#d9c08a" stroke-width="2"/>
+  <rect x="8" y="78" width="504" height="4" fill="url(#edge)"/>
+  <g stroke="#af8135" stroke-linecap="square">
+    <path d="M24 48v31M40 62v17M56 58v21M72 62v17M88 58v21M104 48v31M120 62v17M136 58v21M152 62v17M168 58v21M184 48v31M200 62v17M216 58v21M232 62v17M248 58v21M264 48v31M280 62v17M296 58v21M312 62v17M328 58v21M344 48v31M360 62v17M376 58v21M392 62v17M408 58v21M424 48v31M440 62v17M456 58v21M472 62v17M488 58v21"/>
+  </g>
+  <g fill="#9a7330" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700">
+    <text x="18" y="39">0</text>
+    <text x="95" y="39">10</text>
+    <text x="176" y="39">20</text>
+    <text x="256" y="39">30</text>
+    <text x="337" y="39">40</text>
+    <text x="417" y="39">50</text>
+    <text x="480" y="39">mm</text>
+  </g>
+</svg>
